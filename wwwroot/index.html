@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Chat</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        #log {
+            height: 300px;
+            overflow-y: scroll;
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+
+        input, button {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <b>ID: <span id="id">Connecting...</span></b><br>
+    <input id="to" placeholder="To (optional)" size="40"><br>
+    <input id="msg" placeholder="Type message..." size="40">
+    <button onclick="send()">Send</button>
+
+    <pre id="log"></pre>
+
+    <script>
+        const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+        let myId = '';
+
+        ws.onmessage = e => {
+            const d = JSON.parse(e.data);
+            if (d.ConnId) {
+                myId = d.ConnId;
+                document.getElementById('id').textContent = myId;
+            } else {
+                log(`[${d.From}] ${d.Message}`);
+            }
+        };
+
+        function send() {
+            const to = document.getElementById('to').value.trim() || null;
+            const text = document.getElementById('msg').value.trim();
+            if (!text) return;
+            ws.send(JSON.stringify({ To: to, Message: text }));
+            document.getElementById('msg').value = '';
+            log(`→ ${text}`);
+        }
+
+        function log(t) {
+            const l = document.getElementById('log');
+            l.textContent += t + '\n';
+            l.scrollTop = l.scrollHeight;
+        }
+
+        ws.onopen = () => log('Connected');
+    </script>
+
+</body>
+</html>

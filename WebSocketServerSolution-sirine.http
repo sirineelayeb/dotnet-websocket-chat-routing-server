@@ -1,0 +1,6 @@
+@WebSocketServerSolution_sirine_HostAddress = http://localhost:5042
+
+GET {{WebSocketServerSolution_sirine_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
